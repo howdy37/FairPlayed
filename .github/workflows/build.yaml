@@ -1,0 +1,24 @@
+name: Build FairPlayed IPA
+on: [workflow_dispatch]
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build unsigned archive
+        run: |
+          xcodebuild -project FairPlayed/FairPlayed.xcodeproj \
+            -scheme FairPlayed \
+            -configuration Release \
+            -sdk iphoneos \
+            -archivePath build/FairPlayed.xcarchive \
+            archive CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -r build/FairPlayed.xcarchive/Products/Applications/FairPlayed.app Payload/
+          zip -qr FairPlayed-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FairPlayed-unsigned
+          path: FairPlayed-unsigned.ipa
